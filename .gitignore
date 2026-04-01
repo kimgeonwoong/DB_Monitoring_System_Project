@@ -1,0 +1,8 @@
+# DB 데이터 폴더 (여긴 절대 올리면 안 됩니다)
+mysql_data/
+mongodb_data/
+prometheus_data/
+
+# OS 설정 파일
+.DS_Store
+Thumbs.db
