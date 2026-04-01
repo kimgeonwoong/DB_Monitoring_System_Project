@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  # 1. 메인 주방: MySQL (관계형 DB)
+  mysql:
+    image: mysql:8.0
+    container_name: main_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword # MySQL 최고 관리자 비밀번호
+      MYSQL_DATABASE: testdb            # 기본으로 생성할 DB 이름
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql_data:/var/lib/mysql     # 데이터를 내 컴퓨터에 안전하게 저장
+
+  # 2. 대형 뷔페 매대: MongoDB (NoSQL)
+  mongodb:
+    image: mongo:latest
+    container_name: main_mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root          # MongoDB 관리자 아이디
+      MONGO_INITDB_ROOT_PASSWORD: rootpassword  # MongoDB 관리자 비밀번호
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./mongodb_data:/data/db         # 데이터를 내 컴퓨터에 안전하게 저장
