@@ -9,7 +9,7 @@ services:
       MYSQL_ROOT_PASSWORD: rootpassword # MySQL 최고 관리자 비밀번호
       MYSQL_DATABASE: testdb            # 기본으로 생성할 DB 이름
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - ./mysql_data:/var/lib/mysql     # 데이터를 내 컴퓨터에 안전하게 저장
 
@@ -24,3 +24,46 @@ services:
       - "27017:27017"
     volumes:
       - ./mongodb_data:/data/db         # 데이터를 내 컴퓨터에 안전하게 저장
+    
+  # 3. MySQL 모니터링 스파이 (Exporter) - 설정 파일 방식
+  mysql-exporter:
+    image: prom/mysqld-exporter:latest
+    container_name: mysql_exporter
+    command:
+      - "--config.my-cnf=/etc/mysql_config.cnf" # 스파이에게 명함을 읽으라고 지시
+    volumes:
+      - ./mysql_config.cnf:/etc/mysql_config.cnf # 우리가 만든 명함을 컨테이너 안으로 전달
+    ports:
+      - "9104:9104"
+
+  # 4. MongoDB 모니터링 스파이 (Exporter)
+  mongodb-exporter:
+    image: bitnami/mongodb-exporter:latest
+    container_name: mongodb_exporter
+    environment:
+      - MONGODB_URI=mongodb://root:rootpassword@main_mongodb:27017/admin
+    ports:
+      - "9216:9216"
+    depends_on:
+      - mongodb
+
+  # 5. 중앙 통제실 (Prometheus)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml # 아까 만든 명단 파일을 프로메테우스에게 쥐어줌
+    ports:
+      - "9090:9090" # 프로메테우스 접속 포트
+    depends_on:
+      - mysql-exporter
+      - mongodb-exporter
+
+  # 6. 시각화 대시보드 (Grafana)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000" # 그라파나 접속 포트
+    depends_on:
+      - prometheus

@@ -1,0 +1,5 @@
+[client]
+user=root
+password=rootpassword
+host=main_mysql
+port=3306
